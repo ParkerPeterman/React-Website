@@ -6,7 +6,7 @@
 }
 .lab__hw .rackfig { width: 100%; max-width: 30rem; }
 
-.guests { min-width: 47.5rem; }
+.guests { min-width: 53rem; }
 .guests td:last-child { color: var(--ink-2); }
 
 /* --- Architecture figure ---------------------------------------------------- */
@@ -49,6 +49,7 @@
 
 .arch__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .arch__chips span { padding: 1px 0.5rem; border: var(--w-thin) solid var(--ink); background: var(--paper-raise); color: var(--ink); }
+.arch__chips span.is-planned { border-style: dashed; border-color: var(--redline); background: var(--redline-wash); color: var(--redline); }
 
 .arch__vms { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.75rem; }
 .arch__vms dt { font-weight: 700; color: var(--ink); }

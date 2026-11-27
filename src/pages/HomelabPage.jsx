@@ -3,29 +3,20 @@ import RackElevation from '../components/RackElevation';
 import Status, { RowHead } from '../components/Status';
 import {
   labFacts,
+  hardware,
   guests,
   models,
   routes,
   power,
   powerCut,
+  tuning,
   backups,
   retention,
   boundaries,
+  exporters,
   alerts,
 } from '../data/homelab';
 import './HomelabPage.css';
-
-const hardware = [
-  ['Role', 'Services, always on', 'Large models, on demand'],
-  ['CPU', 'Xeon W-2223, 4C/8T, 3.6 GHz', 'Xeon W-2223 (assumed)'],
-  ['RAM', '128 GB DDR4-2666 ECC, 8 × 16 GB RDIMM', '128 GB DDR4 ECC'],
-  ['GPUs', 'Today 2× Quadro P4000; target RTX 6000 + P4000', '2× Quadro RTX 6000 24 GB'],
-  ['Power supply', '950 W', '950 W'],
-  ['Disks', '1 TB SATA SSD, 4 TB HDD; second 4 TB planned', 'SSD for OS and model files'],
-  ['OS', 'Proxmox VE 9', 'Ubuntu 24.04 LTS, bare metal'],
-  ['UPS outlet', 'Battery', 'Surge only'],
-  ['Wake', 'Always on', 'Wake-on-LAN, suspends after 30 idle minutes'],
-];
 
 function Architecture() {
   return (
@@ -35,15 +26,16 @@ function Architecture() {
           <div className="arch__box">
             <span className="caps">Around the house</span>
             <ul>
-              <li>Phone and desktop</li>
-              <li>Voice speaker (HA Voice PE)</li>
-              <li>Zigbee sensors, smart scale, ring</li>
+              <li>Phone and laptop</li>
+              <li>Garmin watch and smart scale</li>
+              <li className="is-planned">Desktop, wired to the switch</li>
             </ul>
           </div>
           <div className="arch__box">
             <span className="caps">Internet</span>
             <ul>
               <li>Tailscale coordination</li>
+              <li>Cloudflare DNS, for the HTTPS certificate</li>
               <li className="is-planned">Backblaze B2, encrypted backups</li>
               <li>Open Food Facts lookups</li>
             </ul>
@@ -56,8 +48,8 @@ function Architecture() {
           <div className="arch__box is-planned">
             <span className="caps">Rack network and power</span>
             <ul>
-              <li>Access point (PoE)</li>
-              <li>Switch, 8× 1 GbE</li>
+              <li>Cisco AP2802I (PoE+)</li>
+              <li>Catalyst 3650-48, then a fanless SG2008P</li>
               <li>UPS, status over USB to NUT</li>
             </ul>
           </div>
@@ -67,28 +59,29 @@ function Architecture() {
 
         <div className="arch__col arch__col--hosts">
           <div className="arch__box arch__host">
-            <span className="arch__hostname">pve1 <Status value="running" /></span>
+            <span className="arch__hostname">pve <Status value="running" /></span>
             <span className="caps">LXC</span>
             <p className="arch__chips">
-              <span>Tailscale</span><span>AdGuard</span><span>Proxy Manager</span><span>Minecraft</span>
+              <span>Tailscale</span><span>AdGuard</span><span>Proxy Manager</span>
+              <span className="is-planned">Samba</span>
             </p>
             <span className="caps">VMs</span>
             <dl className="arch__vms">
-              <dt>apps</dt><dd>Nextcloud, Immich, Vaultwarden, Paperless, Open WebUI, Grafana</dd>
-              <dt>gpu</dt><dd>Ollama, Whisper, embeddings, Immich ML; GPUs via VFIO</dd>
-              <dt>haos</dt><dd>Home Assistant, voice pipeline</dd>
+              <dt>apps</dt><dd>Nextcloud, Immich, Vaultwarden, Paperless, Health Coach, Grafana, Uptime Kuma</dd>
+              <dt>gpu</dt><dd>llama-swap + llama.cpp, Open WebUI, Immich ML, ComfyUI; both P4000s via VFIO</dd>
               <dt>pbs</dt><dd>Proxmox Backup Server</dd>
             </dl>
           </div>
           <div className="arch__box arch__host is-planned">
-            <span className="arch__hostname">llm1 <Status value="planned" /></span>
-            <p>Ollama with gpt-oss-120b on 2× RTX 6000. Woken for deep questions and the 01:30 coach report.</p>
+            <span className="arch__hostname">desktop <Status value="planned" /></span>
+            <p>Part-time helper when it’s on: Ollama on the RX 7700 XT for extra models, faster photo scanning, game streaming. Nothing depends on it.</p>
           </div>
         </div>
       </div>
       <figcaption>
-        <b>Figure 1.</b> Architecture in the target design. Devices reach the hosts through the rack
-        switch; nothing reaches in from the internet except over Tailscale.
+        <b>Figure 1.</b> Architecture as built, with planned parts dashed. Today the host plugs
+        straight into the router; the rack switch and access point go in next. Nothing reaches in from
+        the internet except over Tailscale.
         <span className="legend arch__legend">
           <span><i />Running</span>
           <span><i className="dash" />Planned</span>
@@ -98,16 +91,35 @@ function Architecture() {
   );
 }
 
+function StatusTable({ rows, label, caption, className = '' }) {
+  return (
+    <div className="table-scroll" tabIndex={0} aria-label={label}>
+      <table className={`spec spec--stack lab__facts ${className}`}>
+        <thead><tr><th scope="col">Item</th><th scope="col">Specification</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          {rows.map((f, i) => (
+            <tr key={i}>
+              <RowHead label={f.label} i={i} rows={rows} />
+              <td>{f.value}</td>
+              <td><Status value={f.status} /></td>
+            </tr>
+          ))}
+        </tbody>
+        {caption && <caption>{caption}</caption>}
+      </table>
+    </div>
+  );
+}
+
 export default function HomelabPage() {
-  const battery = power.filter((d) => d.outlet === 'Battery');
   const sum = (rows, k) => rows.reduce((t, r) => t + r[k], 0);
 
   return (
     <CaseLayout
       id="lab"
-      kind="Tech spec, revision 1.0, 25 Oct 2026"
+      kind="Tech spec, revision 3.2, 26 Nov 2026"
       title="Homelab"
-      summary="Two Dell Precision 5820s in a 20U rolling rack. pve1 runs everything used day to day, including the voice assistant; llm1 sleeps until something needs the big model. Written as a full spec before the second half arrives, with every estimate and assumption marked."
+      summary="One Dell Precision 5820 in a 20U rolling rack, running Proxmox, the services I use every day and local LLMs on two Quadro P4000s. Written up as built through phase 7, with every estimate and assumption marked."
       facts={labFacts
         .filter((f) => f.label)
         .slice(0, 5)
@@ -115,24 +127,14 @@ export default function HomelabPage() {
     >
       <Section n={1} title="Status">
         <p>
-          The Proxmox host and all of its guests are running today on two Quadro P4000s. The second
-          5820, the three RTX 6000s, the rack network and the offsite copy are designed but not built.
-          The tables mark which is which; the prose sections describe the design as specified.
+          The host and its guests are running: DNS, a reverse proxy with a wildcard certificate,
+          Nextcloud, Immich, Vaultwarden, Paperless with AI tagging, the health coach app, local LLMs and
+          image tools, nightly backups and monitoring. The switch and access point from work, the UPS,
+          the backup drive and the offsite copy come next. An earlier design added a second 5820 for a
+          120B model; with 16 GB of VRAM that model would run mostly from RAM at 5–10 tokens a second,
+          so the lab stays one host.
         </p>
-        <div className="table-scroll" tabIndex={0} aria-label="Lab at a glance">
-          <table className="spec spec--stack lab__facts">
-            <thead><tr><th scope="col">Item</th><th scope="col">Specification</th><th scope="col">Status</th></tr></thead>
-            <tbody>
-              {labFacts.map((f, i) => (
-                <tr key={i}>
-                  <RowHead label={f.label} i={i} />
-                  <td>{f.value}</td>
-                  <td><Status value={f.status} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <StatusTable rows={labFacts} label="Lab at a glance" />
       </Section>
 
       <Section n={2} title="Architecture">
@@ -145,7 +147,7 @@ export default function HomelabPage() {
                 <tr key={r}><th scope="row">{r}</th><td>{path}</td></tr>
               ))}
             </tbody>
-            <caption>Request routing in the target design.</caption>
+            <caption>Request routing. The desktop routes apply only while it’s on.</caption>
           </table>
         </div>
       </Section>
@@ -153,36 +155,22 @@ export default function HomelabPage() {
       <Section n={3} title="Hardware">
         <div className="lab__hw">
           <RackElevation n={2} />
-          <div className="table-scroll" tabIndex={0} aria-label="Machines">
-            <table className="spec">
-              <thead>
-                <tr>
-                  <th scope="col"><span className="sr-only">Spec</span></th>
-                  <th scope="col">pve1 <Status value="running" /></th>
-                  <th scope="col">llm1 <Status value="planned" /></th>
-                </tr>
-              </thead>
-              <tbody>
-                {hardware.map(([k, a, b]) => (
-                  <tr key={k}><th scope="row">{k}</th><td>{a}</td><td>{b}</td></tr>
-                ))}
-              </tbody>
-              <caption>
-                Each RTX 6000 is capped at 250 W with nvidia-smi: it loses little speed and stays well
-                inside each 950 W supply.
-              </caption>
-            </table>
-          </div>
+          <StatusTable
+            rows={hardware}
+            label="Hardware"
+            caption="The P4000s are Pascal cards: NVIDIA supports them through its 580 driver branch, about mid-2028, and llama.cpp has to use its CUDA 12 build because CUDA 13 can’t compile for Pascal. PyTorch no longer publishes Pascal builds, which limits PyTorch tools like ComfyUI."
+          />
         </div>
       </Section>
 
       <Section n={4} title="Compute">
         <p>
-          18 vCPUs on 8 threads is normal here; the guests rarely all work at once. About 58 GB of the
-          128 GB is allocated, leaving room to grow. Both GPUs pass through to the GPU VM with IOMMU on
-          and the cards bound to vfio-pci on the host.
+          19 vCPUs on 8 threads is normal here; the guests rarely all work at once. About 111 GB of the
+          128 GB is allocated, most of it the GPU VM’s 48 GB, which passthrough pins in full. Both GPUs
+          pass through to the GPU VM with IOMMU on and the cards bound to vfio-pci on the host, so
+          Proxmox itself has no screen and is managed from its web UI or SSH. Every guest starts at boot.
         </p>
-        <div className="table-scroll" tabIndex={0} aria-label="Guests on pve1">
+        <div className="table-scroll" tabIndex={0} aria-label="Guests on pve">
           <table className="spec guests">
             <thead>
               <tr>
@@ -193,6 +181,7 @@ export default function HomelabPage() {
                 <th scope="col" className="num">vCPU</th>
                 <th scope="col" className="num">RAM</th>
                 <th scope="col">Runs</th>
+                <th scope="col">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -205,6 +194,7 @@ export default function HomelabPage() {
                   <td className="num">{g.vcpu}</td>
                   <td className="num">{g.ram}</td>
                   <td>{g.role}</td>
+                  <td><Status value={g.status} /></td>
                 </tr>
               ))}
             </tbody>
@@ -214,11 +204,14 @@ export default function HomelabPage() {
 
       <Section n={5} title="AI stack">
         <p>
-          The fast model stays loaded on pve1 for voice and chat; the deep model lives on llm1 and is
-          only woken when needed. Embeddings stay on pve1 on purpose, so document search keeps working
-          while llm1 sleeps. Placements below assume the RTX 6000s.
+          The GPU VM runs llama-swap, which starts llama.cpp for whichever model is asked for and spreads
+          it across both cards; whatever doesn’t fit in the 16 GB of VRAM runs from system RAM. Models
+          unload after 15 idle minutes, so nothing sits in GPU memory when no one is using it. Open WebUI
+          and coding tools talk to it through the same OpenAI-compatible API. llama.cpp rather than
+          Ollama because it gives direct control of the split across cards and RAM, which is where the
+          speed is on this hardware.
         </p>
-        <div className="table-scroll" tabIndex={0} aria-label="Model placement">
+        <div className="table-scroll" tabIndex={0} aria-label="Models">
           <table className="spec">
             <thead>
               <tr>
@@ -240,14 +233,15 @@ export default function HomelabPage() {
                 </tr>
               ))}
             </tbody>
-            <caption>Status: planned. Qwen sizes from Unsloth’s published quantizations.</caption>
+            <caption>Status: running. Qwen sizes from Unsloth’s published quantizations.</caption>
           </table>
         </div>
         <Ticks
           items={[
-            'Home Assistant has a “Wake LLM box” button and an automation that sends Wake-on-LAN.',
-            'The coach worker wakes llm1 itself at 01:25, polls Ollama until it answers, then runs.',
-            'A systemd timer on llm1 suspends it after 30 minutes with no Ollama requests.',
+            'Two groups in llama-swap: the 4B stays loaded on its own, and the 9B and 35B take turns, so a coding session never pushes out document tagging.',
+            'Don’t hard-set GPU layers on big mixture-of-experts models: llama.cpp’s automatic fit does better than hand tuning.',
+            'Qwen 3.5’s small models still think unless the chat template turns it off, so thinking is off for chat and only on in the deeper presets.',
+            'llama-swap restarts loaded models when its config changes, so the config is never edited during an agent run.',
           ]}
         />
       </Section>
@@ -273,24 +267,46 @@ export default function HomelabPage() {
                 </tr>
               ))}
               <tr>
-                <th scope="row">Battery side</th>
-                <td className="num"><b>~{sum(battery, 'idle')}</b></td>
-                <td className="num"><b>~{sum(battery, 'full')}</b></td>
-                <td>{Math.round((sum(battery, 'full') / 1000) * 100)}% of the UPS’s 1000 W</td>
+                <th scope="row">On the UPS</th>
+                <td className="num"><b>~{sum(power, 'idle')}</b></td>
+                <td className="num"><b>~{sum(power, 'full')}</b></td>
+                <td>{Math.round((sum(power, 'full') / 1000) * 100)}% of the UPS’s 1000 W</td>
               </tr>
             </tbody>
             <caption>
-              Estimates. With llm1 awake about 4 hours a day the rack averages ~185 W: about 135 kWh and
-              $20 a month at $0.15/kWh. UPS runtime ~22 minutes at idle, ~4 at full load.
+              Estimates. At idle the lab draws about 165 kWh and $25 a month at $0.15/kWh. The Catalyst
+              alone is about $9 of that; the fanless SG2008P draws ~8 W, which brings the lab to ~150 W
+              and ~$17 a month. UPS runtime ~14 minutes at idle, ~4 at full load. The desktop stays on
+              its own surge strip.
             </caption>
           </table>
         </div>
         <h3>When the power goes out</h3>
+        <p>Once the UPS is in:</p>
         <ol className="steps">
           {powerCut.map((s) => (
             <li key={s}><div><span>{s}</span></div></li>
           ))}
         </ol>
+        <h3>Idle power and noise</h3>
+        <p>
+          An estimated 20–40 W less at idle with no purchases, and a quieter 5820. C-states, SpeedStep
+          and Turbo stay on, and PCIe power saving isn’t forced: that risks bus errors for a few watts.
+          The loudest device is the Catalyst at ~45 dB, with fans that can’t be turned down, which is
+          the other reason the fanless switch takes over day to day. The Catalyst stays mounted,
+          switched off, for Cisco practice.
+        </p>
+        <div className="table-scroll" tabIndex={0} aria-label="Idle tuning">
+          <table className="spec">
+            <thead><tr><th scope="col">Change</th><th scope="col">Where</th><th scope="col">Saves (est.)</th></tr></thead>
+            <tbody>
+              {tuning.map(([c, where, saves]) => (
+                <tr key={c}><th scope="row">{c}</th><td>{where}</td><td>{saves}</td></tr>
+              ))}
+            </tbody>
+            <caption>Status: planned. Boot-time settings run from cron on the host and the GPU VM.</caption>
+          </table>
+        </div>
       </Section>
 
       <Section n={7} title="Storage and backups">
@@ -307,9 +323,10 @@ export default function HomelabPage() {
               ))}
             </tbody>
             <caption>
-              Offsite: Nextcloud data, Immich originals, Paperless, health database dumps, Vaultwarden,
-              Home Assistant backups, and the compose and env files, encrypted. Not sent: models, media,
-              camera footage, VM images.
+              The Nextcloud and photo disks are left out of the nightly backup on purpose: that copy
+              would sit on the same HDD, so they get the USB SSD copy instead. Offsite: Nextcloud data,
+              Immich originals and database, Paperless, health database dumps, Vaultwarden, and the
+              compose and env files, encrypted. Not sent: models, VM images, desktop disk images.
             </caption>
           </table>
         </div>
@@ -321,6 +338,10 @@ export default function HomelabPage() {
                 <tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>
               ))}
             </tbody>
+            <caption>
+              Both HDDs are single drives, so a dead data drive means a restore. The WD Blue is CMR, so
+              a matching drive can turn it into a ZFS mirror later.
+            </caption>
           </table>
         </div>
       </Section>
@@ -328,11 +349,14 @@ export default function HomelabPage() {
       <Section n={8} title="Security">
         <Ticks
           items={[
-            'Remote access only through Tailscale, as a subnet router in its own container. No port forwards on the router; friends reach Minecraft through Tailscale node sharing.',
-            'The Proxmox and backup UIs and SSH are reachable only on the LAN and Tailscale. SSH by key only.',
-            'Ollama has no login, so it listens on the LAN only and the firewall allows its port from the apps, GPU and Home Assistant VMs alone.',
+            'Remote access only through Tailscale, as a subnet router in its own container. No port forwards on the router.',
+            'The Proxmox and backup UIs, the switch’s management page and SSH are reachable only on the LAN and Tailscale. SSH by key only; Proxmox root has 2FA.',
+            'One Let’s Encrypt wildcard certificate, issued through a DNS challenge with a token that can only edit DNS for the one domain. Local names resolve only at home and over Tailscale.',
+            'llama-swap, ComfyUI and IOPaint have no login, so they’re reachable only on the LAN and Tailscale.',
+            'The health coach has no login and holds medication data, so the apps VM’s firewall admits it only from the reverse proxy. Its LLM never receives medication data.',
             'Vaultwarden runs with 2FA, sign-ups off and an admin token. No AI service can reach it.',
-            'Every VM takes security updates automatically; Proxmox and Home Assistant are updated by hand each month, after their backups.',
+            'The switch and access point from work get their old configs wiped and new credentials before they join the network.',
+            'Every VM takes security updates automatically; Proxmox is updated by hand each month, after its backup.',
           ]}
         />
         <div className="table-scroll" tabIndex={0} aria-label="AI boundaries">
@@ -351,21 +375,33 @@ export default function HomelabPage() {
 
       <Section n={9} title="Monitoring">
         <p>
-          As specified, Prometheus scrapes node, Proxmox, GPU, UPS, disk SMART and Postgres exporters
-          into Grafana dashboards. Uptime Kuma checks every service each minute and takes push heartbeats from the
-          nightly jobs, so a job that silently stops running still raises an alert. ntfy pushes these to
-          my phone:
+          Uptime Kuma checks every web service each minute, plus the backup server and DNS. Prometheus
+          scrapes Proxmox and GPU exporters into Grafana dashboards. The P4000s idle at about 5 W and
+          31 °C, with fans at their 46% firmware minimum. Next, push heartbeats from the nightly jobs, so
+          a job that silently stops running still raises an alert.
         </p>
+        <div className="table-scroll" tabIndex={0} aria-label="Prometheus exporters">
+          <table className="spec">
+            <thead><tr><th scope="col">Exporter</th><th scope="col">Measures</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              {exporters.map((e) => (
+                <tr key={e.name}><th scope="row">{e.name}</th><td>{e.what}</td><td><Status value={e.status} /></td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>ntfy pushes these to my phone:</p>
         <Ticks items={alerts} />
       </Section>
 
-      <Section n={10} title="Open questions">
+      <Section n={10} title="Open questions and parked plans">
         <Ticks
           items={[
-            'Which enterprise switch and access point come from work? Some access points need controller software.',
-            'Can the ring’s app write to Health Connect directly? If so, a CSV export step disappears from the health pipeline.',
-            'A real domain name, for trusted HTTPS certificates without opening ports.',
-            'How big llm1’s model SSD needs to be. 1 TB holds three or four large models.',
+            'Does the AP2802I have Mobility Express software, or controller-only software that needs converting first?',
+            'Router admin access, so the router hands out the lab’s DNS server to every device.',
+            'Is the Catalyst the PoE+ model with the standard 640 W supply? “show inventory” will tell.',
+            'Parked: Home Assistant and a local voice assistant (Whisper, the quick chat model, Piper). Bringing them back changes nothing else; the RAM and GPU room is still free.',
+            'Skipped on purpose: a Minecraft server (console friends can’t join without workarounds) and gpt-oss-120b (too slow from RAM on 16 GB of VRAM). Next up: code-server.',
           ]}
         />
       </Section>

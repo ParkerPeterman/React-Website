@@ -4,11 +4,11 @@ import Status, { RowHead } from './Status';
 import './LabSheet.css';
 
 const decisions = [
-  'The big model sleeps. llm1 wakes on LAN for deep questions and the nightly coach report, and suspends after 30 idle minutes, so it costs about 3 W most of the day.',
-  'Embeddings stay on the always-on host, so document search keeps working while the big box is asleep. Only the final answer may need it.',
-  'Nothing listens on the internet. Remote access is Tailscale only, and the router has no port forwards.',
-  'llm1 is on a surge-only outlet. It holds no data, so losing power is harmless and the battery is saved for the host that matters.',
-];
+  'llama.cpp, not Ollama. It gives direct control of how a model splits across the two cards and system RAM, which is where the speed is on this hardware: a 35B mixture-of-experts coding model runs at ~24 tokens a second with its overflow in RAM.',
+  'One model at a time. llama-swap loads models on demand and unloads them when idle, while a small 4B model stays loaded for documents and the health coach so the big ones never push it out.',
+  'Nothing listens on the internet. Remote access is Tailscale only, the router has no port forwards, and services without their own login are reachable only at home and over Tailscale.',
+  'Backups never share a drive with what they protect. The photo and file disks skip the nightly backup, which would land on the same HDD, and get a nightly copy to a separate USB SSD instead.',
+]
 
 export default function LabSheet({ sheet, of }) {
   return (
@@ -31,7 +31,7 @@ export default function LabSheet({ sheet, of }) {
           <div className="lab__side">
             <div className="table-scroll" tabIndex={0} aria-label="Lab at a glance">
               <table className="spec spec--stack lab__facts">
-                <caption>Written up as a full tech spec. Today’s build runs on pve1 with two P4000s.</caption>
+                <caption>From the as-built tech spec, revision 3.2. Running parts are solid; planned parts are dashed.</caption>
                 <thead>
                   <tr>
                     <th scope="col">Item</th>

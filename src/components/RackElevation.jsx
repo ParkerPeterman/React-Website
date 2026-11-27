@@ -30,13 +30,13 @@ export default function RackElevation({ n = 2 }) {
             {rack
               .map((r) => `U${r.u[0]} to U${r.u[1]}: ${r.name}, ${r.detail}, ${r.status}`)
               .join('. ')}
-            . Access point on top of the rack, planned.
+            . Access point (Cisco AP2802I) on top of the rack, planned.
           </desc>
 
           {/* Access point on the top of the frame */}
           <g className="rk is-planned">
             <rect x={X0 + 34} y={14} width={180} height={36} />
-            <text x={X0 + 124} y={38} textAnchor="middle" className="rk__name">Access point</text>
+            <text x={X0 + 124} y={38} textAnchor="middle" className="rk__name">AP2802I</text>
             <line x1={X0 + 124} y1={50} x2={X0 + 124} y2={TOP - 4} className="rk__lead" />
           </g>
 
@@ -66,7 +66,7 @@ export default function RackElevation({ n = 2 }) {
             const h = (hi - lo + 1) * U - 4;
             const tall = h > 60;
             return (
-              <g key={r.name} className={`rk is-${r.status}`}>
+              <g key={`${r.name}-${lo}`} className={`rk is-${r.status}`}>
                 <rect x={X0 + 12} y={y} width={X1 - X0 - 24} height={h} />
                 <text x={X0 + 24} y={tall ? y + 28 : y + h / 2 + 6} className="rk__name">
                   {r.name}
@@ -106,7 +106,7 @@ export default function RackElevation({ n = 2 }) {
       </div>
       <figcaption>
         <b>Figure {n}.</b> Rack elevation, front view. Heavy items sit low: the UPS is about 25 lb and
-        each 5820 about 40 lb.
+        the 5820 about 40 lb. Until the switches go in, the host plugs straight into the router.
         <span className="legend rackfig__legend">
           <span><i />Running</span>
           <span><i className="dash" />Planned</span>

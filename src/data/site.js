@@ -63,7 +63,7 @@ export const parts = [
   },
   {
     part: 'LLM systems',
-    spec: 'Ollama, JSON-schema outputs, output guards with template fallback, model placement by VRAM',
+    spec: 'llama.cpp with llama-swap, Ollama, JSON-schema outputs, output guards with template fallback, GPU and RAM splits for MoE models',
     used: ['health', 'lab'],
   },
   {
@@ -73,7 +73,7 @@ export const parts = [
   },
   {
     part: 'Infrastructure',
-    spec: 'Proxmox VMs and LXCs, GPU passthrough (VFIO), Docker Compose, Tailscale, AdGuard DNS, Nginx Proxy Manager, NUT',
+    spec: 'Proxmox VMs and LXCs, GPU passthrough (VFIO), Docker Compose, Tailscale, AdGuard DNS, Nginx Proxy Manager, Proxmox Backup Server, Prometheus and Grafana',
     used: ['lab', 'health'],
   },
   {

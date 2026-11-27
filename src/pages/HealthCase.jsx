@@ -161,7 +161,8 @@ export default function HealthCase() {
           </table>
         </div>
         <p>
-          It runs as five Compose services (database, migrations, API and app, dashboard, scheduler),
+          It runs as five Compose services (database, migrations, API and app, dashboard, scheduler) on
+          the homelab’s apps VM,
           restarts itself after a reboot, and is reached from my phone over Tailscale with HTTPS so the
           barcode camera works.
         </p>
@@ -170,8 +171,8 @@ export default function HealthCase() {
       <Section n={6} title="What’s next">
         <Ticks
           items={[
-            <><strong>Move it onto the homelab.</strong> Postgres becomes TimescaleDB with continuous aggregates, and the nightly report moves to the larger model on llm1, falling back to the always-on model if it doesn’t wake in three minutes.</>,
-            <><strong>Structured outputs at the source.</strong> Send the output schema with the Ollama request so replies are valid on the first try, instead of relying on the retry.</>,
+            <><strong>TimescaleDB on the homelab.</strong> The app now runs on the homelab, with its model served by llama.cpp on the GPU VM. Next, Postgres becomes TimescaleDB with continuous aggregates, so the worker and Grafana stop scanning raw readings.</>,
+            <><strong>Structured outputs at the source.</strong> Send the output schema as the request’s response format, which llama.cpp supports, so replies are valid on the first try instead of relying on the retry.</>,
             <><strong>An eval set from my own history.</strong> Replay stored recommendation inputs whenever the prompt or model changes, and compare outputs and my ratings.</>,
             <><strong>Phase 5 needs time, not code.</strong> A readiness model, change-point detection and retrieval over my own notes wait on 6 to 12 months of real data.</>,
           ]}

@@ -6,3 +6,6 @@ node_modules/
 .env.*
 *.local
 .DS_Store
+
+# Homelab source spec: full network plan, never published
+*tech-spec*.txt

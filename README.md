@@ -35,8 +35,9 @@ Each part in `src/data/homelab.js` has `status: 'running'` or `'planned'`. Runni
 and planned parts dashed in redline, in the rack drawing, the architecture figure and every table. When
 something gets built, flip its status and everything follows.
 
-The public spec leaves out IP addresses, ports and hostnames on purpose. Keep
-`homelab-tech-spec.txt` out of the repo: the repo is public, and that file has the full network plan.
+The public spec leaves out IP addresses, ports, domain names and hostnames on purpose. Keep the
+source spec (`*tech-spec*.txt`) out of the repo: the repo is public, and that file has the full network
+plan. `.gitignore` excludes it.
 
 ## Conventions
 
