@@ -1,8 +1,9 @@
-// Homelab, from the 5820 tech spec (v3.2, 2026-11-26, as built through
-// Phase 7). Published at the architecture level only: no IP addresses,
+// Homelab, from the 5820 tech spec (v3.3, 2026-11-29, as built through
+// Phase 7, Paperless, monitoring and the start page). Published at the architecture level only: no IP addresses,
 // ports, domain names or hostnames beyond the VM names.
 //
 // status: 'running' — built and in use today
+//         'racked'  — installed in the rack, not working yet
 //         'planned' — designed or owned, not built or installed yet
 // Flip a status here and every figure and table follows.
 
@@ -13,12 +14,12 @@ export const labFacts = [
   { label: 'Host', value: 'Dell Precision 5820, Proxmox VE 9', status: 'running' },
   { label: 'Compute', value: 'Xeon W-2223 (4C/8T), 128 GB DDR4 ECC', status: 'running' },
   { label: 'GPUs', value: '2× Quadro P4000 (16 GB) passed through to the GPU VM', status: 'running' },
-  { label: 'Guests', value: '3 VMs and 4 LXCs, ~28 services', status: 'running' },
+  { label: 'Guests', value: '3 VMs and 3 LXCs, ~30 services', status: 'running' },
   { label: 'Access', value: 'Tailscale only, no ports open on the router', status: 'running' },
-  { label: 'Network', value: 'Cisco Catalyst 3650-48 and AP2802I, from work', status: 'planned' },
+  { label: 'Network', value: 'Cisco Catalyst 3650-48 and AP2802I, from work; in the rack, not working yet', status: 'racked' },
   { label: '', value: 'Fanless TP-Link SG2008P for everyday use', status: 'planned' },
   { label: 'Backups', value: 'Proxmox Backup Server nightly, plus a nightly copy to a USB SSD', status: 'running' },
-  { label: '', value: 'restic offsite copy to Backblaze B2', status: 'planned' },
+  { label: '', value: 'Offsite copy, encrypted; provider not chosen yet', status: 'planned' },
   { label: 'Power', value: 'UPS, 1500 VA / 1000 W, with NUT shutdown', status: 'planned' },
   { label: '', value: '~225 W idle, ~$25/month; ~150 W with the fanless switch (est.)' },
 ];
@@ -27,7 +28,7 @@ export const labFacts = [
 export const rack = [
   { u: [20, 20], name: 'Free', detail: 'cable slack', status: 'empty' },
   { u: [19, 19], name: 'SG2008P', detail: 'fanless, 8 ports', status: 'planned' },
-  { u: [18, 18], name: 'Catalyst', detail: '3650-48 PoE+', status: 'planned' },
+  { u: [18, 18], name: 'Catalyst', detail: '3650-48 PoE+', status: 'racked' },
   { u: [9, 17], name: 'Free', detail: '9U for growth', status: 'empty' },
   { u: [4, 8], name: 'pve', detail: '5820, Proxmox VE 9', status: 'running' },
   { u: [1, 3], name: 'UPS', detail: '1500 VA / 1000 W', status: 'planned' },
@@ -43,15 +44,15 @@ export const hardware = [
   { label: 'Disks', value: '1 TB SATA SSD: Proxmox, guest disks, models', status: 'running' },
   { label: '', value: '4 TB WD Blue (CMR): files, photos, documents', status: 'running' },
   { label: '', value: '2 TB USB SSD: nightly second copies', status: 'running' },
-  { label: '', value: '4 TB backup HDD: backup store, desktop images', status: 'planned' },
-  { label: 'Switch', value: 'Cisco Catalyst 3650-48 PoE+, 4× 1G SFP uplinks', status: 'planned' },
+  { label: '', value: '4 TB backup HDD: backup store', status: 'planned' },
+  { label: 'Switch', value: 'Cisco Catalyst 3650-48 PoE+, 4× 1G SFP uplinks', status: 'racked' },
   { label: '', value: 'TP-Link SG2008P: fanless, VLANs and SNMP, 4 PoE+ ports', status: 'planned' },
-  { label: 'Access point', value: 'Cisco AP2802I, Wi-Fi 5 Wave 2, PoE+ from the switch', status: 'planned' },
+  { label: 'Access point', value: 'Cisco AP2802I, Wi-Fi 5 Wave 2, PoE+ from the switch', status: 'racked' },
   { label: 'UPS', value: 'CyberPower CP1500PFCLCD, pure sine wave, USB to NUT', status: 'planned' },
   { label: 'Helper', value: 'Gaming desktop (Ryzen 9 7900X, RX 7700 XT 12 GB) for extra models, photo scanning and game streaming when it’s on', status: 'planned' },
 ];
 
-/* Guests on pve: 19 vCPUs on 8 threads, ~111 GB of 128 GB allocated. */
+/* Guests on pve: 15 vCPUs on 8 threads, ~74 GB of 128 GB allocated. */
 export const guests = [
   { id: 100, name: 'apps', type: 'VM', os: 'Debian 13 + Docker', vcpu: 4, ram: '20 GB', role: 'Homepage, Nextcloud, Immich, Vaultwarden, Paperless-ngx + Paperless-AI, Health Coach, Prometheus + Grafana, Uptime Kuma', status: 'running' },
   { id: 101, name: 'gpu', type: 'VM', os: 'Ubuntu 24.04', vcpu: 6, ram: '48 GB', role: 'llama-swap + llama.cpp, Open WebUI, Immich ML, ComfyUI, IOPaint, OpenCode; both GPUs via VFIO', status: 'running' },
@@ -59,14 +60,13 @@ export const guests = [
   { id: 200, name: 'ts', type: 'LXC', os: 'Debian 13', vcpu: 1, ram: '0.5 GB', role: 'Tailscale subnet router', status: 'running' },
   { id: 2201, name: 'dns', type: 'LXC', os: 'Debian 13', vcpu: 1, ram: '0.5 GB', role: 'AdGuard Home: DNS, ad blocking, local names', status: 'running' },
   { id: 202, name: 'proxy', type: 'LXC', os: 'Debian 13', vcpu: 1, ram: '1 GB', role: 'Nginx Proxy Manager: names and a wildcard HTTPS certificate for every web service', status: 'running' },
-  { id: 211, name: 'share', type: 'LXC', os: 'Debian 13 + Samba', vcpu: 1, ram: '0.5 GB', role: 'Desktop disk images, on the backup HDD', status: 'planned' },
 ];
 
 /* Models served by llama-swap today (4-bit weights), plus the other GPU work. */
 export const models = [
-  { model: 'Qwen 3.5 9B', size: '~6 GB', where: 'Both P4000s', fit: '100% on GPU, 32K context', job: 'Chat in Open WebUI and the phone app' },
+  { model: 'Qwen 3.5 9B', size: '~6 GB', where: 'Both P4000s', fit: '100% on GPU, 32K context', job: 'Chat in Open WebUI and the Conduit phone app' },
   { model: 'Qwen 3.6 35B-A3B (MoE)', size: '~22 GB', where: 'Both P4000s + RAM', fit: 'Auto split, 128K context, ~24 tok/s', job: 'Coding agent (OpenCode)' },
-  { model: 'Qwen 3.5 4B', size: '~3 GB', where: 'Both P4000s', fit: '100% on GPU, kept loaded', job: 'Paperless titles, tags and chat; health coach' },
+  { model: 'Qwen 3.5 4B', size: '~3 GB', where: 'Both P4000s', fit: '100% on GPU, own group, 10 min idle unload', job: 'Paperless titles, tags and chat; health coach' },
   { model: 'Immich ML', size: '~1.5 GB', where: 'GPU VM', fit: 'Own container', job: 'Faces and photo search' },
   { model: 'SD 1.5 / SDXL (ComfyUI)', size: '—', where: 'Second P4000', fit: '~30–60 s per image', job: 'Image generation and inpainting' },
   { model: 'LaMa (IOPaint)', size: '—', where: 'CPU', fit: '—', job: 'Object removal' },
@@ -74,13 +74,14 @@ export const models = [
 
 /* Request routing, one line each. */
 export const routes = [
-  ['Chat', 'Phone or laptop → reverse proxy → Open WebUI → llama-swap → Qwen 3.5 9B on both P4000s'],
+  ['Chat', 'Phone or laptop → reverse proxy → Open WebUI or the Conduit app → llama-swap → Qwen 3.5 9B on both P4000s'],
   ['Coding', 'OpenCode on the GPU VM → llama-swap → Qwen 3.6 35B-A3B, with the overflow in RAM'],
   ['Documents', 'Paperless-AI → Qwen 3.5 4B for titles, tags and questions about my documents'],
+  ['Health coach', 'Scheduler at 04:00, 07:30 and 10:30 → Garmin Connect sync; the daily message comes from Qwen 3.5 4B, which never sees medication data'],
   ['Images', 'ComfyUI on the second P4000; IOPaint on the CPU'],
   ['Photos', 'Immich app → Immich → Immich ML on the GPU VM → data HDD'],
+  ['Notes', 'Joplin on the desktop and phone → Nextcloud WebDAV, one app password per device'],
   ['Remote', 'Phone → Tailscale → subnet router → reverse proxy → service'],
-  ['Desktop, when on', 'Open WebUI → Ollama on the RX 7700 XT; Immich → desktop ML, falling back to the 5820'],
 ];
 
 /* Power budget (est.). Everything below sits on the UPS's battery side. */
@@ -112,14 +113,13 @@ export const backups = [
   { copy: 'Copy 2', where: 'Proxmox Backup Server at 02:00, every guest except itself; the store shares the data HDD for now', status: 'running' },
   { copy: '', where: 'Nightly copy of photos, the Nextcloud backup, a Paperless export, Vaultwarden and the coach database to a USB SSD', status: 'running' },
   { copy: '', where: 'Backup store moves to its own 4 TB HDD', status: 'planned' },
-  { copy: 'Copy 3', where: 'restic to Backblaze B2, encrypted, offsite', status: 'planned' },
+  { copy: 'Copy 3', where: 'Offsite copy, encrypted; provider not chosen yet', status: 'planned' },
 ];
 
 export const retention = [
   ['Proxmox Backup Server', 'Keep 7 daily, 4 weekly, 3 monthly; first restore test passed'],
   ['Nextcloud', 'Its own daily encrypted borg backup, copied nightly to the USB SSD'],
-  ['restic (B2)', 'Keep 7 daily, 4 weekly, 12 monthly'],
-  ['Restore test', 'One VM and one file from B2 every 3 months'],
+  ['Restore test', 'One VM and one file from the USB SSD copy every 3 months'],
 ];
 
 /* What each AI surface is allowed to touch. */
@@ -146,5 +146,5 @@ export const alerts = [
   'UPS on battery',
   'A disk over 85% full, or a SMART warning',
   'A GPU over 85 °C',
-  'A nightly job that didn’t report in (push heartbeats from the coach, the database dump, the backup jobs and restic)',
+  'A nightly job that didn’t report in (push heartbeats from the coach, the backup server and the USB SSD copy)',
 ];

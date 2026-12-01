@@ -7,5 +7,6 @@ node_modules/
 *.local
 .DS_Store
 
-# Homelab source spec: full network plan, never published
+# Homelab source spec and lab docs page: full network plan, never published
 *tech-spec*.txt
+labdocs.html

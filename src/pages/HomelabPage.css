@@ -35,6 +35,9 @@
 .arch__box ul { display: grid; gap: 0.25rem; }
 .arch__box li.is-planned { color: var(--redline); }
 .arch__box li.is-planned::after { content: ' (planned)'; font-style: italic; }
+.arch__box.is-racked { border-color: var(--redline); }
+.arch__box li.is-racked { color: var(--redline); }
+.arch__box li.is-racked::after { content: ' (racked)'; font-style: italic; }
 
 .arch__host { gap: 0.5rem; }
 .arch__hostname {

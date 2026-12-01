@@ -36,7 +36,7 @@ function Architecture() {
             <ul>
               <li>Tailscale coordination</li>
               <li>Cloudflare DNS, for the HTTPS certificate</li>
-              <li className="is-planned">Backblaze B2, encrypted backups</li>
+              <li>Garmin Connect, for the health coach</li>
               <li>Open Food Facts lookups</li>
             </ul>
           </div>
@@ -45,12 +45,13 @@ function Architecture() {
         <div className="arch__wire" aria-hidden="true" />
 
         <div className="arch__col">
-          <div className="arch__box is-planned">
+          <div className="arch__box is-racked">
             <span className="caps">Rack network and power</span>
             <ul>
-              <li>Cisco AP2802I (PoE+)</li>
-              <li>Catalyst 3650-48, then a fanless SG2008P</li>
-              <li>UPS, status over USB to NUT</li>
+              <li className="is-racked">Cisco AP2802I (PoE+)</li>
+              <li className="is-racked">Catalyst 3650-48</li>
+              <li className="is-planned">Fanless SG2008P for everyday use</li>
+              <li className="is-planned">UPS, status over USB to NUT</li>
             </ul>
           </div>
         </div>
@@ -63,7 +64,6 @@ function Architecture() {
             <span className="caps">LXC</span>
             <p className="arch__chips">
               <span>Tailscale</span><span>AdGuard</span><span>Proxy Manager</span>
-              <span className="is-planned">Samba</span>
             </p>
             <span className="caps">VMs</span>
             <dl className="arch__vms">
@@ -74,16 +74,17 @@ function Architecture() {
           </div>
           <div className="arch__box arch__host is-planned">
             <span className="arch__hostname">desktop <Status value="planned" /></span>
-            <p>Part-time helper when it’s on: Ollama on the RX 7700 XT for extra models, faster photo scanning, game streaming. Nothing depends on it.</p>
+            <p>Part-time helper when it’s on: its own models on the RX 7700 XT, faster photo scanning, game streaming. No lab route depends on it.</p>
           </div>
         </div>
       </div>
       <figcaption>
-        <b>Figure 1.</b> Architecture as built, with planned parts dashed. Today the host plugs
-        straight into the router; the rack switch and access point go in next. Nothing reaches in from
-        the internet except over Tailscale.
+        <b>Figure 1.</b> Architecture as built, with racked and planned parts in redline. The rack
+        switch and access point are installed but not working yet, so today the host plugs straight
+        into the router. Nothing reaches in from the internet except over Tailscale.
         <span className="legend arch__legend">
           <span><i />Running</span>
+          <span><i className="racked" />Racked</span>
           <span><i className="dash" />Planned</span>
         </span>
       </figcaption>
@@ -117,7 +118,7 @@ export default function HomelabPage() {
   return (
     <CaseLayout
       id="lab"
-      kind="Tech spec, revision 3.2, 26 Nov 2026"
+      kind="Tech spec, revision 3.3, 29 Nov 2026"
       title="Homelab"
       summary="One Dell Precision 5820 in a 20U rolling rack, running Proxmox, the services I use every day and local LLMs on two Quadro P4000s. Written up as built through phase 7, with every estimate and assumption marked."
       facts={labFacts
@@ -129,8 +130,9 @@ export default function HomelabPage() {
         <p>
           The host and its guests are running: DNS, a reverse proxy with a wildcard certificate,
           Nextcloud, Immich, Vaultwarden, Paperless with AI tagging, the health coach app, local LLMs and
-          image tools, nightly backups and monitoring. The switch and access point from work, the UPS,
-          the backup drive and the offsite copy come next. An earlier design added a second 5820 for a
+          image tools, nightly backups and monitoring. Joplin notes on the desktop and phone sync through
+          Nextcloud. The switch and access point from work are in the rack but not working yet; the
+          fanless switch, the UPS, the backup drive and an offsite copy come next. An earlier design added a second 5820 for a
           120B model; with 16 GB of VRAM that model would run mostly from RAM at 5–10 tokens a second,
           so the lab stays one host.
         </p>
@@ -147,7 +149,7 @@ export default function HomelabPage() {
                 <tr key={r}><th scope="row">{r}</th><td>{path}</td></tr>
               ))}
             </tbody>
-            <caption>Request routing. The desktop routes apply only while it’s on.</caption>
+            <caption>Request routing. The desktop isn’t on any of these paths.</caption>
           </table>
         </div>
       </Section>
@@ -165,7 +167,7 @@ export default function HomelabPage() {
 
       <Section n={4} title="Compute">
         <p>
-          19 vCPUs on 8 threads is normal here; the guests rarely all work at once. About 111 GB of the
+          15 vCPUs on 8 threads is normal here; the guests rarely all work at once. About 74 GB of the
           128 GB is allocated, most of it the GPU VM’s 48 GB, which passthrough pins in full. Both GPUs
           pass through to the GPU VM with IOMMU on and the cards bound to vfio-pci on the host, so
           Proxmox itself has no screen and is managed from its web UI or SSH. Every guest starts at boot.
@@ -238,10 +240,11 @@ export default function HomelabPage() {
         </div>
         <Ticks
           items={[
-            'Two groups in llama-swap: the 4B stays loaded on its own, and the 9B and 35B take turns, so a coding session never pushes out document tagging.',
+            'Two groups in llama-swap: the 4B has a group of its own, and the 9B and 35B take turns, so a coding session never pushes out document tagging.',
             'Don’t hard-set GPU layers on big mixture-of-experts models: llama.cpp’s automatic fit does better than hand tuning.',
             'Qwen 3.5’s small models still think unless the chat template turns it off, so thinking is off for chat and only on in the deeper presets.',
             'llama-swap restarts loaded models when its config changes, so the config is never edited during an agent run.',
+            'Tried and dropped: Inkling 2 Mini. It ran fine on a current llama.cpp build but wrote ~9.8 tokens a second against ~24 for Qwen 3.6 35B-A3B (looped layers plus RAM spill on 16 GB of Pascal), so the 35B stays the coding model.',
           ]}
         />
       </Section>
@@ -324,9 +327,7 @@ export default function HomelabPage() {
             </tbody>
             <caption>
               The Nextcloud and photo disks are left out of the nightly backup on purpose: that copy
-              would sit on the same HDD, so they get the USB SSD copy instead. Offsite: Nextcloud data,
-              Immich originals and database, Paperless, health database dumps, Vaultwarden, and the
-              compose and env files, encrypted. Not sent: models, VM images, desktop disk images.
+              would sit on the same HDD, so they get the USB SSD copy instead.
             </caption>
           </table>
         </div>
@@ -400,6 +401,7 @@ export default function HomelabPage() {
             'Does the AP2802I have Mobility Express software, or controller-only software that needs converting first?',
             'Router admin access, so the router hands out the lab’s DNS server to every device.',
             'Is the Catalyst the PoE+ model with the standard 640 W supply? “show inventory” will tell.',
+            'Which provider for the encrypted offsite copy, the third copy in the 3-2-1 plan.',
             'Parked: Home Assistant and a local voice assistant (Whisper, the quick chat model, Piper). Bringing them back changes nothing else; the RAM and GPU room is still free.',
             'Skipped on purpose: a Minecraft server (console friends can’t join without workarounds) and gpt-oss-120b (too slow from RAM on 16 GB of VRAM). Next up: code-server.',
           ]}
