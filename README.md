@@ -31,13 +31,14 @@ Copy changes go in `src/data/` or the page files; components stay presentational
 
 ### Homelab status marks
 
-Each part in `src/data/homelab.js` has `status: 'running'` or `'planned'`. Running parts are drawn solid
-and planned parts dashed in redline, in the rack drawing, the architecture figure and every table. When
-something gets built, flip its status and everything follows.
+Each part in `src/data/homelab.js` has `status: 'running'`, `'racked'` or `'planned'`. Running parts are
+drawn solid, racked parts (installed but not working yet) solid in redline, and planned parts dashed in
+redline, in the rack drawing, the architecture figure and every table. When something gets built, flip
+its status and everything follows.
 
 The public spec leaves out IP addresses, ports, domain names and hostnames on purpose. Keep the
-source spec (`*tech-spec*.txt`) out of the repo: the repo is public, and that file has the full network
-plan. `.gitignore` excludes it.
+source spec (`*tech-spec*.txt`) and the lab docs page (`labdocs.html`) out of the repo: the repo is
+public, and both have the full network plan. `.gitignore` excludes them.
 
 ## Conventions
 

@@ -10,8 +10,9 @@ const yOf = (u) => TOP + (TOTAL - u) * U; // top edge of rack unit u
 
 /**
  * Front elevation of the rack, U counted from the floor. Running equipment
- * is drawn solid; planned equipment dashed in redline, the same convention
- * as every status mark on the site.
+ * is drawn solid; racked equipment (installed, not working yet) solid
+ * redline over hatching; planned equipment dashed in redline, the same
+ * convention as every status mark on the site.
  */
 export default function RackElevation({ n = 2 }) {
   const height = TOTAL * U;
@@ -30,11 +31,11 @@ export default function RackElevation({ n = 2 }) {
             {rack
               .map((r) => `U${r.u[0]} to U${r.u[1]}: ${r.name}, ${r.detail}, ${r.status}`)
               .join('. ')}
-            . Access point (Cisco AP2802I) on top of the rack, planned.
+            . Access point (Cisco AP2802I) on top of the rack, racked.
           </desc>
 
           {/* Access point on the top of the frame */}
-          <g className="rk is-planned">
+          <g className="rk is-racked">
             <rect x={X0 + 34} y={14} width={180} height={36} />
             <text x={X0 + 124} y={38} textAnchor="middle" className="rk__name">AP2802I</text>
             <line x1={X0 + 124} y1={50} x2={X0 + 124} y2={TOP - 4} className="rk__lead" />
@@ -98,6 +99,10 @@ export default function RackElevation({ n = 2 }) {
           <circle cx={X1 - 14} cy={TOP + height + 12} r={9} className="rk__caster" />
 
           <defs>
+            <pattern id="rk-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="8" height="8" className="rk__hatchbg" />
+              <line x1="0" y1="0" x2="0" y2="8" className="rk__hatch" />
+            </pattern>
             <marker id="rk-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
               <path d="M0 2 L5 5 L0 8" fill="none" stroke="currentColor" strokeWidth="1.5" />
             </marker>
@@ -106,9 +111,11 @@ export default function RackElevation({ n = 2 }) {
       </div>
       <figcaption>
         <b>Figure {n}.</b> Rack elevation, front view. Heavy items sit low: the UPS is about 25 lb and
-        the 5820 about 40 lb. Until the switches go in, the host plugs straight into the router.
+        the 5820 about 40 lb. The Catalyst and access point are racked but not working yet, so the host
+        plugs straight into the router for now.
         <span className="legend rackfig__legend">
           <span><i />Running</span>
+          <span><i className="racked" />Racked</span>
           <span><i className="dash" />Planned</span>
         </span>
       </figcaption>

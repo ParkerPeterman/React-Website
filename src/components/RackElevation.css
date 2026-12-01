@@ -18,6 +18,9 @@
 .rk rect { stroke-width: 1.5; }
 .rk.is-running rect { fill: var(--paper); stroke: var(--ink); }
 .rk.is-planned rect { fill: var(--redline-wash); stroke: var(--redline); stroke-dasharray: 6 4; }
+.rk.is-racked rect { fill: url(#rk-hatch); stroke: var(--redline); }
+.rk__hatchbg { fill: var(--paper); }
+.rk__hatch { stroke: var(--redline); stroke-width: 1; opacity: 0.3; }
 .rk.is-empty rect { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 2 4; }
 
 .rk__name { font-size: 15px; font-weight: 700; fill: var(--ink); }

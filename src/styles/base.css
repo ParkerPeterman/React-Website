@@ -314,7 +314,8 @@ button {
 }
 
 /* --------------------------------------------------------------------------
-   Status marks — solid for running, dashed redline for planned. The same
+   Status marks — solid for running, solid redline for racked (installed,
+   not working yet), dashed redline for planned. The same
    rule the figures use for lines, so the legend is learned once.
    -------------------------------------------------------------------------- */
 
@@ -340,6 +341,11 @@ button {
   color: var(--redline);
 }
 .status--planned::before { border-top-style: dashed; }
+/* Racked: physically installed (solid line) but not working yet (redline). */
+.status--racked {
+  border-color: var(--redline);
+  color: var(--redline);
+}
 
 .legend {
   display: flex;
@@ -356,6 +362,7 @@ button {
   border-top: 2px solid var(--ink);
 }
 .legend i.dash { border-top-style: dashed; border-top-color: var(--redline); }
+.legend i.racked { border-top-color: var(--redline); }
 
 /* Key/value list used in title blocks and case-study fact panels. */
 .kv { display: grid; grid-template-columns: max-content 1fr; }

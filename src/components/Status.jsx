@@ -1,8 +1,8 @@
 import { labFacts } from '../data/homelab';
 
-const LABEL = { running: 'Running', planned: 'Planned' };
+const LABEL = { running: 'Running', racked: 'Racked', planned: 'Planned' };
 
-/** Solid mark for running, dashed redline for planned. */
+/** Solid mark for running, solid redline for racked, dashed redline for planned. */
 export default function Status({ value }) {
   if (!LABEL[value]) return null;
   return <span className={`status status--${value}`}>{LABEL[value]}</span>;

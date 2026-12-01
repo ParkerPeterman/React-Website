@@ -5,7 +5,7 @@ import './LabSheet.css';
 
 const decisions = [
   'llama.cpp, not Ollama. It gives direct control of how a model splits across the two cards and system RAM, which is where the speed is on this hardware: a 35B mixture-of-experts coding model runs at ~24 tokens a second with its overflow in RAM.',
-  'One model at a time. llama-swap loads models on demand and unloads them when idle, while a small 4B model stays loaded for documents and the health coach so the big ones never push it out.',
+  'One model at a time. llama-swap loads models on demand and unloads them when idle, while a small 4B model keeps a group of its own for documents and the health coach, so the big ones never push it out.',
   'Nothing listens on the internet. Remote access is Tailscale only, the router has no port forwards, and services without their own login are reachable only at home and over Tailscale.',
   'Backups never share a drive with what they protect. The photo and file disks skip the nightly backup, which would land on the same HDD, and get a nightly copy to a separate USB SSD instead.',
 ]
@@ -31,7 +31,7 @@ export default function LabSheet({ sheet, of }) {
           <div className="lab__side">
             <div className="table-scroll" tabIndex={0} aria-label="Lab at a glance">
               <table className="spec spec--stack lab__facts">
-                <caption>From the as-built tech spec, revision 3.2. Running parts are solid; planned parts are dashed.</caption>
+                <caption>From the as-built tech spec, revision 3.3. Running parts are solid, racked parts (installed, not working yet) solid redline, planned parts dashed.</caption>
                 <thead>
                   <tr>
                     <th scope="col">Item</th>
